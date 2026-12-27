@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+models/
+_patches/
+_history/
+_chats/
+config.json
+.env
+*.safetensors
+*.wsp.pt
+*.log
+PLAN.md

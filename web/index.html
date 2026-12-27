@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WEIGHT.LAB // 3D NEURAL ORB</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+
+  <div class="viewport">
+    <div class="hdr-wrap">
+      <header class="os-header">
+        <div class="hdr-left">
+          <span class="os-brand">WEIGHT.LAB . . .</span>
+          <label class="sr-only" for="model-select">Target Model</label>
+          <select id="model-select" class="os-model-select" aria-label="Choose target model"></select>
+          <button type="button" id="btn-add-model" class="hdr-mini-btn" title="Add local model folder or download from Hugging Face">+ ADD</button>
+        </div>
+        <div class="hdr-right">
+          <button type="button" id="btn-settings" class="hdr-mini-btn" title="Models, Hardware, Keybinds, API Co-Pilot, and MCP settings">SETTINGS</button>
+          <button type="button" id="btn-chat-toggle" class="hdr-chat-btn" aria-expanded="false">CHAT</button>
+          <span id="sync-badge" class="hdr-sync">LIVE</span>
+          <span id="jp-state">重み空間 . . . 待機中</span>
+        </div>
+      </header>
+      <div id="progress-track" class="progress-track" hidden aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <main class="stage">
+      <canvas id="brain-3d" aria-label="Interactive 3D neural orb. Drag to spin, scroll to zoom, click a diamond to select, Shift+click to multi-select."></canvas>
+
+      <div class="hud-top-left">
+        <div id="hud-top-eyebrow" class="muted">AI THINKS NEXT WORD IS</div>
+        <div id="hud-answer" class="hud-big">. . .</div>
+        <div id="hud-alts" class="hud-alts muted"></div>
+        <div id="hud-guide" class="hud-guide">Type a sentence below, or switch to CONCEPT mode to map, boost, or erase an idea inside the model.</div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-stat">
+          <span class="muted">MIND HEALTH</span>
+          <span id="hud-health" class="bright">HEALTHY</span>
+        </div>
+        <button type="button" id="btn-history-toggle" class="hud-stat hud-stat-btn" aria-expanded="false" title="View checkpoints and per-model edit history">
+          <span class="muted">EDITS</span>
+          <span id="hud-edits">0</span>
+          <span class="muted hist-caret">▾</span>
+        </button>
+        <div class="hud-tools">
+          <button type="button" id="btn-grab-cluster" class="cmd-btn" title="Select the concept neuron circuit firing right now">GRAB CIRCUIT</button>
+          <button type="button" id="btn-find-key" class="cmd-btn find-btn" title="Find which layer actually causes this answer">FIND KEY LAYER</button>
+          <button type="button" id="btn-boost-concept" class="cmd-btn find-btn" hidden title="Amplify this mapped concept in the model weights">BOOST CONCEPT</button>
+          <button type="button" id="btn-erase" class="cmd-btn find-btn" title="Erase this concept direction from the model weights">ERASE CONCEPT</button>
+        </div>
+
+        <section id="history-popover" class="history-popover" hidden aria-label="Per-model edit history">
+          <div class="hist-head">
+            <span id="hist-model-label" class="bright">HISTORY</span>
+            <div class="hist-head-btns">
+              <button type="button" id="btn-hist-clear" class="cmd-btn mini-btn">CLEAR</button>
+              <button type="button" id="btn-hist-close" class="cmd-btn mini-btn" aria-label="Close history">✕</button>
+            </div>
+          </div>
+          <div id="hist-body" class="hist-body"></div>
+        </section>
+      </div>
+
+      <div class="hud-bottom">
+        <span id="hud-hover" class="muted">drag to spin · scroll to zoom · click ◆ to select · shift+click to multi-select</span>
+        <span class="muted">rings = layers (top→bottom) // ◆ = active // <span class="crimson">crimson = key cause or edited</span></span>
+      </div>
+
+      <aside id="chat-drawer" class="chat-drawer" hidden aria-label="Live Chat">
+        <div class="chat-head">
+          <div class="chat-mode-wrap">
+            <span id="chat-title-solo" class="bright">■ LIVE CHAT</span>
+            <div id="chat-mode-switch" class="chat-mode-switch" hidden>
+              <button type="button" id="btn-chat-patient" class="mode-tab is-active">PATIENT</button>
+              <button type="button" id="btn-chat-copilot" class="mode-tab">CO-PILOT</button>
+            </div>
+          </div>
+          <div class="chat-head-btns">
+            <button type="button" id="btn-chat-threads" class="cmd-btn mini-btn" aria-expanded="false" title="Browse saved chat history">CHATS</button>
+            <button type="button" id="btn-chat-sys" class="cmd-btn mini-btn" aria-expanded="false" title="System prompt and temperature settings">SYS</button>
+            <button type="button" id="btn-chat-clear" class="cmd-btn mini-btn" title="Start a fresh chat (current chat stays saved)">NEW</button>
+            <button type="button" id="btn-chat-close" class="cmd-btn mini-btn" aria-label="Close chat">✕</button>
+          </div>
+        </div>
+
+        <div class="chat-subpanes">
+          <section id="chat-threads-pane" class="chat-subpane" hidden aria-label="Saved chat threads">
+            <div class="inline-spread">
+              <span class="field-label muted">SAVED CHATS</span>
+              <span id="chat-threads-count" class="muted">0</span>
+            </div>
+            <div id="chat-threads-list" class="chat-threads-list"></div>
+          </section>
+
+          <section id="chat-sys-pane" class="chat-subpane" hidden aria-label="Chat system prompt and temperature">
+            <div class="chat-sys-row">
+              <div class="inline-spread">
+                <label class="field-label muted" for="chat-temp-slider">TEMPERATURE</label>
+                <span id="chat-temp-readout" class="bright">0.0 · deterministic</span>
+              </div>
+              <input id="chat-temp-slider" type="range" min="0" max="1.5" step="0.1" value="0.0" aria-label="Chat sampling temperature" />
+            </div>
+            <div id="chat-sys-prompt-wrap" class="chat-sys-row">
+              <div class="inline-spread">
+                <label class="field-label muted" for="chat-sys-prompt">SYSTEM PROMPT (PER MODEL)</label>
+                <span id="chat-sys-saved" class="muted"></span>
+              </div>
+              <textarea id="chat-sys-prompt" class="chat-sys-textarea" rows="2" placeholder="Optional instruction prepended to every Patient chat turn..."></textarea>
+            </div>
+          </section>
+        </div>
+
+        <div id="chat-log" class="chat-log"></div>
+        <div class="chat-input-row">
+          <label class="sr-only" for="chat-input">Message</label>
+          <input id="chat-input" type="text" placeholder="Ask the model anything..." autocomplete="off" />
+          <button type="button" id="btn-chat-send" class="cmd-btn cmd-primary">SEND</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="dock">
+      <section class="dock-ask">
+        <div class="ask-row">
+          <button type="button" id="btn-mode-concept" class="cmd-btn" aria-pressed="false" title="Switch between testing a sentence and mapping a concept">CONCEPT</button>
+          <label class="sr-only" for="prompt-a">Prompt or concept</label>
+          <input id="prompt-a" type="text" value="The capital of France is" placeholder="Type a sentence (or switch to CONCEPT mode)..." autocomplete="off" />
+          <button type="button" id="btn-run" class="cmd-btn cmd-primary">ASK</button>
+          <button type="button" id="btn-isolate" class="cmd-btn" aria-expanded="false" title="Subtract shared words or specify an opposite concept">ISOLATE</button>
+        </div>
+        <div id="isolate-row" class="ask-row isolate-row" hidden>
+          <span id="isolate-label" class="isolate-label muted">Subtract shared words:</span>
+          <label class="sr-only" for="prompt-b">Contrast prompt or opposite concept</label>
+          <input id="prompt-b" type="text" value="The capital of Japan is" placeholder="e.g. The capital of Japan is" autocomplete="off" />
+        </div>
+      </section>
+
+      <section class="dock-tweak">
+        <div class="tweak-top">
+          <div class="tweak-label-wrap">
+            <span id="target-label" class="bright">Click ◆ to select (Shift+click for cluster) or GRAB CIRCUIT</span>
+            <button type="button" id="btn-clear-sel" class="bare-clear" hidden>CLEAR</button>
+          </div>
+          <span id="vol-readout" class="vol-num">100%</span>
+        </div>
+        <div class="slider-wrap">
+          <label class="sr-only" for="vol-slider">Selected weight strength</label>
+          <input id="vol-slider" type="range" min="-100" max="250" step="10" value="100" aria-valuetext="100 percent normal" />
+        </div>
+      </section>
+
+      <section class="dock-actions">
+        <button type="button" id="btn-apply" class="cmd-btn cmd-primary" disabled>APPLY</button>
+        <button type="button" id="btn-off" class="cmd-btn" disabled>TURN OFF</button>
+        <button type="button" id="btn-undo" class="cmd-btn" disabled>UNDO</button>
+        <button type="button" id="btn-reset" class="cmd-btn" disabled>RESET</button>
+        <button type="button" id="btn-save" class="cmd-btn" disabled title="Save/download .wsp.pt patch, import a patch, or export a full modified model copy">EXPORT</button>
+      </section>
+    </footer>
+  </div>
+
+  <!-- Export / Import Dialog (Patch .wsp.pt + Standalone Full Model Copy) -->
+  <dialog id="save-dialog" class="os-dialog os-dialog-wide" aria-labelledby="save-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <span id="save-title" class="bright">EXPORT / IMPORT WEIGHTS</span>
+        <button type="button" id="save-cancel" class="cmd-btn mini-btn" aria-label="Close export dialog">✕</button>
+      </div>
+
+      <nav class="modal-tabs" role="tablist">
+        <button type="button" class="export-tab is-active" data-etab="patch" role="tab" aria-selected="true">PATCH (.WSP.PT)</button>
+        <button type="button" class="export-tab" data-etab="model" role="tab" aria-selected="false">FULL MODEL COPY</button>
+      </nav>
+
+      <div id="etab-patch" class="modal-pane">
+        <p class="muted pane-note">Save only the changed weight deltas as a tiny shareable <code>.wsp.pt</code> file (kilobytes), or import one to apply onto this model.</p>
+
+        <form id="save-form" class="field-group">
+          <div class="field-label muted">SAVE &amp; DOWNLOAD CURRENT EDITS</div>
+          <div class="inline-row">
+            <label class="sr-only" for="save-name">Patch name</label>
+            <input id="save-name" type="text" placeholder="e.g. pirate_mode" required autocomplete="off" />
+            <button type="submit" id="btn-save-patch-submit" class="cmd-btn cmd-primary">SAVE PATCH</button>
+          </div>
+          <div id="patch-save-result" class="inline-spread" hidden>
+            <span id="patch-save-msg" class="bright"></span>
+            <a id="patch-download-link" class="cmd-btn mini-btn cmd-primary" href="#" download>DOWNLOAD .WSP.PT</a>
+          </div>
+        </form>
+
+        <div class="field-group">
+          <div class="inline-spread">
+            <span class="field-label muted">IMPORT .WSP.PT PATCH FROM DISK</span>
+            <button type="button" id="btn-import-patch" class="cmd-btn mini-btn">CHOOSE FILE &amp; APPLY</button>
+            <input id="import-patch-file" type="file" accept=".pt,.wsp.pt" hidden />
+          </div>
+          <div id="patch-import-status" class="status-line muted"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label muted">SAVED PATCHES IN _PATCHES/</div>
+          <div id="saved-patches-list" class="dir-list"></div>
+        </div>
+      </div>
+
+      <div id="etab-model" class="modal-pane" hidden>
+        <p class="muted pane-note">Write a brand-new standalone Hugging Face folder (<code>.safetensors</code> + tokenizer) with your weight edits permanently baked in. Your original model folder is never modified.</p>
+        <div class="field-group">
+          <label class="field-label muted" for="export-model-name">NEW MODEL FOLDER NAME</label>
+          <div class="inline-row">
+            <input id="export-model-name" type="text" placeholder="e.g. gemma-3-270m-it-edited" autocomplete="off" />
+            <button type="button" id="btn-export-model" class="cmd-btn cmd-primary">EXPORT FULL MODEL</button>
+          </div>
+          <div id="export-model-status" class="status-line muted"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Unified Settings Dialog: Models / Hardware / Keybinds / API Co-Pilot / MCP & Skill -->
+  <dialog id="settings-dialog" class="os-dialog os-dialog-wide" aria-labelledby="settings-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <span id="settings-title" class="bright">SETTINGS</span>
+        <button type="button" id="settings-close" class="cmd-btn mini-btn" aria-label="Close settings">✕</button>
+      </div>
+
+      <nav class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab is-active" data-tab="models" role="tab" aria-selected="true">MODELS</button>
+        <button type="button" class="modal-tab" data-tab="hardware" role="tab" aria-selected="false">HARDWARE</button>
+        <button type="button" class="modal-tab" data-tab="keybinds" role="tab" aria-selected="false">KEYBINDS</button>
+        <button type="button" class="modal-tab" data-tab="api" role="tab" aria-selected="false">API / CO-PILOT</button>
+        <button type="button" class="modal-tab" data-tab="mcp" role="tab" aria-selected="false">MCP / SKILL</button>
+      </nav>
+
+      <!-- Tab 1: Local Directories & Hugging Face Downloads -->
+      <div id="tab-models" class="modal-pane">
+        <div class="field-group">
+          <div class="field-label muted">LOCAL MODEL DIRECTORIES (OFFLINE .SAFETENSORS FOLDERS)</div>
+          <div class="inline-row">
+            <input id="cfg-model-dir" type="text" placeholder="C:\path\to\safetensors\models" autocomplete="off" />
+            <button type="button" id="btn-add-dir" class="cmd-btn cmd-primary">ADD PATH</button>
+          </div>
+          <div id="cfg-dirs-list" class="dir-list"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label muted">DOWNLOAD FROM HUGGING FACE (.SAFETENSORS ONLY)</div>
+          <div class="preset-row">
+            <button type="button" class="cmd-btn mini-btn hf-preset" data-repo="LiquidAI/LFM2.5-350M-Instruct">LFM2.5-350M (ungated)</button>
+            <button type="button" class="cmd-btn mini-btn hf-preset" data-repo="Qwen/Qwen3-0.6B">Qwen3-0.6B (ungated)</button>
+            <button type="button" class="cmd-btn mini-btn hf-preset" data-repo="Qwen/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B (ungated)</button>
+            <button type="button" class="cmd-btn mini-btn hf-preset" data-repo="google/gemma-3-270m-it">Gemma-3-270M (token)</button>
+          </div>
+          <div class="inline-row">
+            <input id="hf-repo-input" type="text" placeholder="owner/repo-name (e.g. Qwen/Qwen2.5-0.5B-Instruct)" autocomplete="off" />
+            <button type="button" id="btn-hf-download" class="cmd-btn cmd-primary">DOWNLOAD</button>
+          </div>
+          <div class="inline-row">
+            <input id="hf-token-input" type="password" placeholder="Optional HF_TOKEN (for gated models like Gemma / Llama)" autocomplete="off" />
+            <button type="button" id="btn-hf-save-tok" class="cmd-btn">SAVE TOKEN</button>
+          </div>
+          <div id="hf-status" class="status-line muted"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Hardware / Compute Device Picker -->
+      <div id="tab-hardware" class="modal-pane" hidden>
+        <p class="muted pane-note">Choose which processor runs the local model. GPU (CUDA / XPU / MPS) dramatically speeds up concept mapping and chat when available.</p>
+        <div id="hw-detected-summary" class="code-line muted">Detecting hardware...</div>
+        <div class="form-grid">
+          <label class="field-label muted" for="hw-device">DEVICE</label>
+          <select id="hw-device" class="os-select"></select>
+
+          <label class="field-label muted" for="hw-dtype">PRECISION</label>
+          <select id="hw-dtype" class="os-select">
+            <option value="bfloat16">bfloat16 (recommended — fast &amp; half memory)</option>
+            <option value="float16">float16 (best for older NVIDIA GPUs)</option>
+            <option value="float32">float32 (maximum precision, 2x RAM)</option>
+          </select>
+
+          <label class="field-label muted" for="hw-threads">CPU THREADS</label>
+          <input id="hw-threads" type="number" min="1" max="64" value="6" />
+        </div>
+        <div class="dialog-actions spread-actions">
+          <span id="hw-status" class="muted"></span>
+          <div class="inline-row">
+            <button type="button" id="btn-hw-save" class="cmd-btn">SAVE</button>
+            <button type="button" id="btn-hw-apply" class="cmd-btn cmd-primary">APPLY &amp; RELOAD MODEL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Configurable Keybinds -->
+      <div id="tab-keybinds" class="modal-pane" hidden>
+        <p class="muted pane-note">Click any shortcut and press a new key combo to rebind. Shortcuts automatically pause while typing in text fields.</p>
+        <div class="form-grid">
+          <label class="field-label muted" for="kb-multi-mod">MULTI-SELECT</label>
+          <select id="kb-multi-mod" class="os-select">
+            <option value="shift">Shift + Click</option>
+            <option value="ctrl">Ctrl + Click</option>
+            <option value="alt">Alt + Click</option>
+          </select>
+        </div>
+        <div id="kb-list" class="kb-grid"></div>
+        <div class="dialog-actions spread-actions">
+          <span id="kb-status" class="muted"></span>
+          <div class="inline-row">
+            <button type="button" id="btn-kb-reset" class="cmd-btn">RESET DEFAULTS</button>
+            <button type="button" id="btn-kb-save" class="cmd-btn cmd-primary">SAVE KEYBINDS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Universal API Key & Co-Pilot Verification -->
+      <div id="tab-api" class="modal-pane" hidden>
+        <p class="muted pane-note">Connect any LLM API to unlock the <strong>CO-PILOT</strong> tab in Chat. Co-Pilot stays hidden until verified live. Keys stay local in <code>config.json</code>.</p>
+        <div class="preset-row">
+          <button type="button" class="cmd-btn mini-btn api-preset" data-provider="openai_compat" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+          <button type="button" class="cmd-btn mini-btn api-preset" data-provider="openai_compat" data-url="https://openrouter.ai/api/v1" data-model="google/gemini-2.5-flash">OpenRouter</button>
+          <button type="button" class="cmd-btn mini-btn api-preset" data-provider="gemini" data-url="https://generativelanguage.googleapis.com/v1beta" data-model="gemini-2.5-flash">Gemini</button>
+          <button type="button" class="cmd-btn mini-btn api-preset" data-provider="anthropic" data-url="https://api.anthropic.com/v1" data-model="claude-3-5-sonnet-latest">Anthropic</button>
+          <button type="button" class="cmd-btn mini-btn api-preset" data-provider="openai_compat" data-url="http://127.0.0.1:11434/v1" data-model="qwen2.5:7b">Ollama (local)</button>
+        </div>
+        <div class="form-grid">
+          <label class="field-label muted" for="api-provider">PROTOCOL</label>
+          <select id="api-provider" class="os-select">
+            <option value="openai_compat">OpenAI-Compatible (OpenAI, OpenRouter, Ollama, Groq, DeepSeek, Custom)</option>
+            <option value="gemini">Google Gemini REST</option>
+            <option value="anthropic">Anthropic Messages API</option>
+          </select>
+
+          <label class="field-label muted" for="api-base-url">BASE URL</label>
+          <input id="api-base-url" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" />
+
+          <label class="field-label muted" for="api-model">MODEL ID</label>
+          <input id="api-model" type="text" placeholder="gpt-4o-mini / gemini-2.5-flash / claude-3-5-sonnet-latest" autocomplete="off" />
+
+          <label class="field-label muted" for="api-key">API KEY</label>
+          <div class="inline-row">
+            <input id="api-key" type="password" placeholder="Leave blank to keep saved key (or for local Ollama)" autocomplete="off" />
+            <button type="button" id="btn-api-clear-key" class="cmd-btn">CLEAR</button>
+          </div>
+        </div>
+        <div class="dialog-actions spread-actions">
+          <span id="api-verify-status" class="muted">NOT VERIFIED</span>
+          <button type="button" id="btn-api-verify" class="cmd-btn cmd-primary">SAVE &amp; VERIFY</button>
+        </div>
+      </div>
+
+      <!-- Tab 5: Code Mode MCP Server & Portable Agent Skill -->
+      <div id="tab-mcp" class="modal-pane" hidden>
+        <p class="muted pane-note">Connect external AI agents (Claude Desktop, Cursor, Antigravity, Windsurf) via <strong>Code Mode MCP</strong> (<code>wsp_status</code>, <code>wsp_search</code>, <code>wsp_execute</code>). Edits sync live to this 3D orb.</p>
+        <div class="field-group">
+          <div class="inline-spread">
+            <span class="field-label muted">MCP CLIENT JSON CONFIG</span>
+            <button type="button" id="btn-copy-mcp" class="cmd-btn mini-btn">COPY JSON</button>
+          </div>
+          <pre id="mcp-json-box" class="code-box">Loading...</pre>
+        </div>
+        <div class="field-group">
+          <div class="inline-spread">
+            <span class="field-label muted">PORTABLE AGENT SKILL (SKILL.MD)</span>
+            <button type="button" id="btn-copy-skill" class="cmd-btn mini-btn">COPY PATH</button>
+          </div>
+          <div id="mcp-skill-path" class="code-line muted">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
