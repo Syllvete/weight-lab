@@ -96,6 +96,8 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  white-space: nowrap;
   padding: 4px 12px;
   background:
     repeating-linear-gradient(
@@ -115,17 +117,21 @@ html, body {
 .hdr-left, .hdr-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .os-brand {
   font-style: italic;
   font-weight: 400;
+  flex-shrink: 0;
 }
 
 .os-model-select {
   appearance: none;
-  max-width: min(300px, 34vw);
+  max-width: min(280px, 28vw);
+  min-width: 90px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -160,6 +166,8 @@ html, body {
   letter-spacing: 0.08em;
   padding: 2px 7px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 120ms var(--ease), color 120ms var(--ease);
 }
 
@@ -178,6 +186,8 @@ html, body {
   letter-spacing: 0.08em;
   padding: 2px 9px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 140ms var(--ease), color 140ms var(--ease);
 }
 

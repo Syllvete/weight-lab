@@ -2,6 +2,15 @@
 
 **Interactive Weight-Space Programming (WSP) & Mechanistic Interpretability Lab for Local LLMs**
 
+![WEIGHT.LAB 3D Neural Orb boosting the "pirate" concept in Gemma-3-270M with live before/after chat](assets/pirate-showcase.png)
+
+> **Try this exact 3-click demo yourself (no system prompt, no prompt tricks, 100% reproducible on CPU):**
+> 1. Load `google/gemma-3-270m-it` and ask in **CHAT**: *"Say hello and tell me how your day is going in one sentence."* -> Original reply: `"Hello! I'm ready to help you with anything you need."`
+> 2. Click **CONCEPT**, type `pirate`, click **MAP**, then click **BOOST "pirate"** (edits layers `L6` to `L13` in RAM while keeping fluency intact).
+> 3. Click **NEW** in **CHAT** and ask the exact same question -> Edited brain reply: **`"Ahoy there, matey! Game on! ☀️"`** (and follow up with *"What should we do for fun tonight?"* -> **`"Ahoy there, matey! 🍹 Get ready for some grub and a good laugh! 🍔🍕🍻"`**). Hit **UNDO** anytime to snap right back to the original weights.
+>
+> *(Bonus 1-click demo: in **PROMPT** mode with `"The capital of France is"`, hit **ERASE CONCEPT** and ask in **CHAT** "What is the capital of France?" -> flips straight from `Paris` to `The capital of France is **Tokyo**.`)*
+
 > **Work in Progress / Early Release (Contributors Welcome!)**
 > WEIGHT.LAB is an active, experimental open-source Weight-Space Programming tool. Directly editing neural network weights on small local language models is still wild territory. Things can break, models can act weird when pushed too far, and there is plenty left to improve. Bug reports, UI/UX tweaks, new architecture support, interpretability ideas, and pull requests are very welcome.
 
