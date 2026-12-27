@@ -1,15 +1,17 @@
 # WEIGHT.LAB
 
+**Interactive Weight-Space Programming (WSP) & Mechanistic Interpretability Lab for Local LLMs**
+
 > **Work in Progress / Early Release (Contributors Welcome!)**
-> WEIGHT.LAB is an active, experimental open-source project. Editing neural network weights directly on small language models is still wild territory. Things can break, models can act weird when pushed too far, and there is plenty left to improve. Bug reports, UI/UX tweaks, new architecture support, interpretability ideas, and pull requests are very welcome.
+> WEIGHT.LAB is an active, experimental open-source Weight-Space Programming tool. Directly editing neural network weights on small local language models is still wild territory. Things can break, models can act weird when pushed too far, and there is plenty left to improve. Bug reports, UI/UX tweaks, new architecture support, interpretability ideas, and pull requests are very welcome.
 
 ---
 
 ## What is WEIGHT.LAB?
 
-Most AI apps only let you talk to a model by typing prompts. **WEIGHT.LAB lets you open up a local AI model's brain, see which neurons fire for a specific idea, and edit its weights live**, with no fine-tuning, no cloud GPUs, and without ever touching your original model files.
+Most AI apps only let you talk to a model by typing prompts. **WEIGHT.LAB is a local Weight-Space Programming (WSP) workbench that lets you open up an open-weight LLM's brain, inspect which neurons fire for a concept, and edit its weights directly in real time**, with no fine-tuning, no backpropagation, no cloud GPUs, and without ever touching your original `.safetensors` files.
 
-Think of it as a 3D microscope and mixing board for a local AI running right on your PC:
+Built for hands-on **mechanistic interpretability**, **model editing**, **concept steering**, **directional ablation (abliteration)**, **Logit Lens**, and **causal tracing** right on your PC:
 
 1. **See the model think in 3D:** Every ring on the 3D orb is a layer of the neural network, shaped from that model's actual weights. Bright diamonds (`◆`) show which neurons are firing right now.
 2. **Map any idea inside the model:** Switch to **CONCEPT** mode, type a word like `happy`, `pirate`, `anger`, or `formal`, and WEIGHT.LAB finds the exact layers and neurons encoding that idea.
@@ -186,3 +188,5 @@ Open an issue or submit a PR. Feedback and wild ideas are welcome!
 ## License
 
 MIT (see [LICENSE](LICENSE)).
+
+<sub>Keywords: Weight-Space Programming, WSP, weight space programming, mechanistic interpretability, neural network weight editing, local LLM surgery, concept steering, directional ablation, abliteration, Logit Lens, causal tracing, activation patching, safetensors, PyTorch, Gemma 3, Qwen 3, LFM 2.5, Model Context Protocol, MCP.</sub>
